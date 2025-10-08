@@ -5,12 +5,14 @@ import numpy as np
 # Import LabelEncoder as it was used in the training script
 from sklearn.preprocessing import LabelEncoder 
 import warnings
+from flask_cors import CORS # Import CORS
 
 # Suppress warnings during API execution
 warnings.filterwarnings('ignore')
 
 # Initialize the Flask application
 app = Flask(__name__)
+CORS(app) # Initialize CORS with your app
 
 # --- Load Model and Assets ---
 try:

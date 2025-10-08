@@ -1,4 +1,4 @@
-# AgeDetection
+# AutismDetection
 This project will focus on the exploring data of people to determine whether they are autistic or not.
 
 ## Dataset

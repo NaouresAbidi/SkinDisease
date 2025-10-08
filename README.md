@@ -1,2 +1,2 @@
-# SkinDisease
-This project will focus on the exploring of images of people to determine whether or not they have a certain skin disease
+# AgeDetection
+This project will focus on the exploring images of people to determine their age

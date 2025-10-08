@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autism Spectrum Assessment | ML-Powered Screening Tool</title>
+    <meta name="description" content="Advanced machine learning-powered autism spectrum disorder screening tool. Quick, confidential, and research-backed assessment for ASD evaluation.">
+    <meta name="keywords" content="autism screening, ASD assessment, autism spectrum disorder, machine learning diagnosis, behavioral assessment">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --background: #faf9fb;
+            --foreground: #1a1525;
+            --card: #ffffff;
+            --card-foreground: #1a1525;
+            --primary: #8b5cf6;
+            --primary-foreground: #ffffff;
+            --secondary: #1a1525;
+            --muted: #f5f4f6;
+            --muted-foreground: #6b6475;
+            --accent: #c084fc;
+            --border: #e8e6ea;
+            --destructive: #ef4444;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, var(--background) 0%, #f3e8ff 50%, var(--background) 100%);
+            color: var(--foreground);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+
+        .container {
+            max-width: 56rem;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.7s ease-out;
+        }
+
+        .header-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 40px -10px rgba(139, 92, 246, 0.3);
+        }
+
+        .header-icon svg {
+            width: 2rem;
+            height: 2rem;
+            stroke: var(--primary-foreground);
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: bold;
+            background: linear-gradient(to right, var(--primary), var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            color: var(--muted-foreground);
+            font-size: 1.125rem;
+            max-width: 42rem;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: 0 4px 20px -2px rgba(26, 21, 37, 0.1);
+            border: 1px solid rgba(232, 230, 234, 0.5);
+            animation: fadeInUp 0.7s ease-out 0.2s both;
+        }
+
+        .progress-container {
+            margin-bottom: 2rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .progress-text {
+            color: var(--muted-foreground);
+        }
+
+        .progress-percent {
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            height: 0.5rem;
+            background: var(--muted);
+            border-radius: 9999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            transition: width 0.5s ease;
+            border-radius: 9999px;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-description {
+            color: var(--muted-foreground);
+        }
+
+        .question-item {
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            background: rgba(245, 244, 246, 0.3);
+            border: 1px solid rgba(232, 230, 234, 0.5);
+            border-radius: 0.75rem;
+            transition: var(--transition-smooth);
+        }
+
+        .question-item:hover {
+            border-color: rgba(139, 92, 246, 0.3);
+        }
+
+        .question-label {
+            font-size: 1rem;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .radio-item input[type="radio"] {
+            width: 1.25rem;
+            height: 1.25rem;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .radio-item label {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .form-grid {
+            display: grid;
+            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .form-input,
+        .form-select {
+            padding: 0.75rem;
+            border: 1px solid rgba(232, 230, 234, 0.5);
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            background: var(--card);
+            color: var(--foreground);
+            transition: var(--transition-smooth);
+        }
+
+        .form-input:focus,
+        .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+        }
+
+        .info-card {
+            padding: 1rem;
+            margin-bottom: 1rem;
+            background: rgba(245, 244, 246, 0.3);
+            border: 1px solid rgba(232, 230, 234, 0.5);
+            border-radius: 0.75rem;
+        }
+
+        .info-card-label {
+            font-size: 1rem;
+            font-weight: 500;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, var(--primary), var(--accent));
+            color: var(--primary-foreground);
+        }
+
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--foreground);
+        }
+
+        .btn-outline:hover {
+            background: var(--muted);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, var(--secondary), var(--primary));
+            color: var(--primary-foreground);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 5rem;
+            height: 5rem;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 9999px;
+            margin-bottom: 1rem;
+            box-shadow: 0 10px 40px -10px rgba(139, 92, 246, 0.3);
+        }
+
+        .results-icon svg {
+            width: 2.5rem;
+            height: 2.5rem;
+            stroke: var(--primary-foreground);
+        }
+
+        .prediction-card {
+            padding: 1.5rem;
+            background: linear-gradient(135deg, rgba(245, 244, 246, 0.5), rgba(245, 244, 246, 0.3));
+            border: 1px solid rgba(232, 230, 234, 0.5);
+            border-radius: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .prediction-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .prediction-icon {
+            width: 2rem;
+            height: 2rem;
+        }
+
+        .prediction-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .prediction-value {
+            font-size: 1.75rem;
+            font-weight: bold;
+            margin-top: 0.25rem;
+        }
+
+        .probability-item {
+            margin-bottom: 1rem;
+        }
+
+        .probability-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .probability-label {
+            font-weight: 500;
+        }
+
+        .probability-value {
+            font-weight: bold;
+        }
+
+        .note-card {
+            padding: 1.5rem;
+            background: rgba(245, 244, 246, 0.3);
+            border: 1px solid rgba(232, 230, 234, 0.5);
+            border-radius: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .note-title {
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .note-text {
+            font-size: 0.875rem;
+            color: var(--muted-foreground);
+            line-height: 1.6;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            color: var(--muted-foreground);
+            font-size: 0.875rem;
+            animation: fadeIn 0.7s ease-out 0.5s both;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .spinner {
+            width: 1rem;
+            height: 1rem;
+            border: 2px solid var(--primary-foreground);
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.75rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .card {
+                padding: 1.5rem;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-icon">
+                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+            </div>
+            <h1>Autism Spectrum Assessment</h1>
+            <p class="subtitle">Advanced machine learning-powered screening tool for autism spectrum disorder evaluation</p>
+        </header>
+
+        <main>
+            <div id="form-container" class="card">
+                <div class="progress-container">
+                    <div class="progress-header">
+                        <span class="progress-text">Step <span id="current-step">1</span> of 2</span>
+                        <span class="progress-percent"><span id="progress-percent">50</span>%</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div id="progress-fill" class="progress-fill" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <form id="assessment-form">
+                    <div id="step-1" class="step-content active">
+                        <div class="section-header">
+                            <h2 class="section-title">Behavioral Assessment (AQ-10)</h2>
+                            <p class="section-description">For each question, select the answer that applies to the individual being assessed.<br>Score is **1** for agreement and **0** for disagreement.</p>
+                        </div>
+
+                        <div id="questions-container">
+                            </div>
+                    </div>
+
+                    <div id="step-2" class="step-content">
+                        <div class="section-header">
+                            <h2 class="section-title">Demographic Information</h2>
+                            <p class="section-description">Please provide the following details</p>
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="age">Age</label>
+                                <input type="number" id="age" name="age" class="form-input" placeholder="Enter age" min="0" required>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="gender">Gender</label>
+                                <select id="gender" name="gender" class="form-select" required>
+                                    <option value="">Select gender</option>
+                                    <option value="m">Male (m)</option>
+                                    <option value="f">Female (f)</option>
+                                    <option value="other">Other (used 'Other' or blank in some datasets)</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="ethnicity">Ethnicity</label>
+                                <select id="ethnicity" name="ethnicity" class="form-select" required>
+                                    <option value="">Select ethnicity</option>
+                                    <option value="White-European">White-European</option>
+                                    <option value="Asian">Asian</option>
+                                    <option value="Black">Black</option>
+                                    <option value="Hispanic">Hispanic</option>
+                                    <option value="Middle Eastern">Middle Eastern</option>
+                                    <option value="Pasifika">Pasifika</option>
+                                    <option value="Latino">Latino</option>
+                                    <option value="South Asian">South Asian</option>
+                                    <option value="Others">Others</option>
+                                    <option value="Other">Other/Not Specified</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                    <label class="form-label" for="contry_of_res">Country of Residence</label>
+                                    <select id="contry_of_res" name="contry_of_res" class="form-select" required>
+                                    <option value="">Select country</option>
+                                    <option value="Austria">Austria</option>
+                                    <option value="India">India</option>
+                                    <option value="United States">United States</option>
+                                    <option value="South Africa">South Africa</option>
+                                    <option value="Jordan">Jordan</option>
+                                    <option value="United Kingdom">United Kingdom</option>
+                                    <option value="Brazil">Brazil</option>
+                                    <option value="New Zealand">New Zealand</option>
+                                    <option value="Canada">Canada</option>
+                                    <option value="Kazakhstan">Kazakhstan</option>
+                                    <option value="United Arab Emirates">United Arab Emirates</option>
+                                    <option value="Australia">Australia</option>
+                                    <option value="Ukraine">Ukraine</option>
+                                    <option value="Iraq">Iraq</option>
+                                    <option value="France">France</option>
+                                    <option value="Malaysia">Malaysia</option>
+                                    <option value="Viet Nam">Viet Nam</option>
+                                    <option value="Egypt">Egypt</option>
+                                    <option value="Netherlands">Netherlands</option>
+                                    <option value="Afghanistan">Afghanistan</option>
+                                    <option value="Oman">Oman</option>
+                                    <option value="Italy">Italy</option>
+                                    <option value="AmericanSamoa">American Samoa</option>
+                                    <option value="Bahamas">Bahamas</option>
+                                    <option value="Saudi Arabia">Saudi Arabia</option>
+                                    <option value="Ireland">Ireland</option>
+                                    <option value="Aruba">Aruba</option>
+                                    <option value="Sri Lanka">Sri Lanka</option>
+                                    <option value="Russia">Russia</option>
+                                    <option value="Bolivia">Bolivia</option>
+                                    <option value="Azerbaijan">Azerbaijan</option>
+                                    <option value="Armenia">Armenia</option>
+                                    <option value="Serbia">Serbia</option>
+                                    <option value="Ethiopia">Ethiopia</option>
+                                    <option value="Sweden">Sweden</option>
+                                    <option value="Iceland">Iceland</option>
+                                    <option value="Hong Kong">Hong Kong</option>
+                                    <option value="Angola">Angola</option>
+                                    <option value="China">China</option>
+                                    <option value="Germany">Germany</option>
+                                    <option value="Spain">Spain</option>
+                                    <option value="Tonga">Tonga</option>
+                                    <option value="Tunisia">Tunisia</option>
+                                    <option value="Pakistan">Pakistan</option>
+                                    <option value="Iran">Iran</option>
+                                    <option value="Argentina">Argentina</option>
+                                    <option value="Japan">Japan</option>
+                                    <option value="Mexico">Mexico</option>
+                                    <option value="Nicaragua">Nicaragua</option>
+                                    <option value="Sierra Leone">Sierra Leone</option>
+                                    <option value="Czech Republic">Czech Republic</option>
+                                    <option value="Niger">Niger</option>
+                                    <option value="Romania">Romania</option>
+                                    <option value="Cyprus">Cyprus</option>
+                                    <option value="Belgium">Belgium</option>
+                                    <option value="Burundi">Burundi</option>
+                                    <option value="Bangladesh">Bangladesh</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label" for="relation">Relation</label>
+                                <select id="relation" name="relation" class="form-select" required>
+                                    <option value="">Select relation</option>
+                                    <option value="Self">Self</option>
+                                    <option value="Parent">Parent</option>
+                                    <option value="Healthcare Professional">Healthcare Professional</option>
+                                    <option value="Relative">Relative</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <label class="info-card-label">Born with **jaundice**?</label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="jaundice-no" name="jaundice" value="no" required>
+                                    <label for="jaundice-no">No</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="jaundice-yes" name="jaundice" value="yes">
+                                    <label for="jaundice-yes">Yes</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <label class="info-card-label">Family history of **autism**?</label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="autism-no" name="austim" value="no" required>
+                                    <label for="autism-no">No</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="autism-yes" name="austim" value="yes">
+                                    <label for="autism-yes">Yes</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="info-card">
+                            <label class="info-card-label">Used screening app **before**?</label>
+                            <div class="radio-group">
+                                <div class="radio-item">
+                                    <input type="radio" id="app-no" name="used_app_before" value="no" required>
+                                    <label for="app-no">No</label>
+                                </div>
+                                <div class="radio-item">
+                                    <input type="radio" id="app-yes" name="used_app_before" value="yes">
+                                    <label for="app-yes">Yes</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" id="back-btn" class="btn btn-outline hidden">
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path>
+                            </svg>
+                            Previous
+                        </button>
+                        <button type="button" id="next-btn" class="btn btn-primary">
+                            Next 
+                            <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path>
+                            </svg>
+                        </button>
+                        <button type="submit" id="submit-btn" class="btn btn-primary hidden">
+                            <span id="submit-text">Submit Assessment</span>
+                            <span id="submit-spinner" class="spinner hidden"></span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div id="results-container" class="card hidden">
+                <div class="section-header">
+                    <div class="results-icon">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <h2 class="section-title">Assessment Results</h2>
+                    <p class="section-description">Based on <span id="model-name">XGBClassifier</span> analysis</p>
+                </div>
+
+                <div class="prediction-card">
+                    <div class="prediction-header">
+                        <svg id="prediction-icon" class="prediction-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div>
+                            <h3 class="prediction-title">Prediction</h3>
+                            <p id="prediction-text" class="prediction-value">No autism</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="probability-item">
+                        <div class="probability-header">
+                            <span class="probability-label">Probability - No Autism</span>
+                            <span id="prob-class-0" class="probability-value" style="color: var(--primary);">78.96%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="prob-bar-0" class="progress-fill" style="width: 78.96%"></div>
+                        </div>
+                    </div>
+
+                    <div class="probability-item">
+                        <div class="probability-header">
+                            <span class="probability-label">Probability - Autism Detected</span>
+                            <span id="prob-class-1" class="probability-value" style="color: var(--accent);">21.04%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div id="prob-bar-1" class="progress-fill" style="width: 21.04%; background: linear-gradient(to right, var(--accent), var(--primary));"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="note-card">
+                    <h4 class="note-title">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color: var(--primary);">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                        Important Note
+                    </h4>
+                    <p class="note-text">
+                        This assessment is a screening tool and should not be considered a definitive diagnosis. 
+                        Please consult with a qualified healthcare professional for a comprehensive evaluation 
+                        and proper medical advice.
+                    </p>
+                </div>
+
+                <button id="reset-btn" class="btn btn-secondary" style="width: 100%; margin-top: 1.5rem;">
+                    <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Start New Assessment
+                </button>
+            </div>
+        </main>
+
+        <footer>
+            <p>This tool is for screening purposes only and should not replace professional medical diagnosis.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Questions data
+        const questions = [
+            // A1
+            { text: "I often notice small sounds when others do not", inverted: false },
+            // A2
+            { text: "I usually concentrate more on the whole picture, rather than the small details", inverted: true },
+            // A3
+            { text: "I find it easy to do more than one thing at once", inverted: true },
+            // A4
+            { text: "If there is an interruption, I can switch back to what I was doing very quickly", inverted: true },
+            // A5
+            { text: "I find it easy to 'read between the lines' when someone is talking to me", inverted: true },
+            // A6
+            { text: "I know how to tell if someone listening to me is getting bored", inverted: true },
+            // A7
+            { text: "When I'm reading a story I find it difficult to work out the characters' intentions", inverted: false },
+            // A8
+            { text: "I like to collect information about categories of things", inverted: false },
+            // A9
+            { text: "I find it easy to work out what someone is thinking or feeling just by looking at their face", inverted: true },
+            // A10
+            { text: "I find it difficult to work out people's intentions", inverted: false }
+        ];
+
+        // State
+        let currentStep = 1;
+        
+        // AQ-10 questions have binary answers, but the scoring is based on agreement/disagreement for 
+        // a trait associated with ASD. 'inverted' questions are scored 1 for Disagree (No), and 0 for Agree (Yes).
+        // For simplicity and alignment with the binary A1-A10 columns (1=Yes to ASD trait), the radio button value is 
+        // the *final score* (1 or 0) for the model, regardless of the text choice.
+
+        // Initialize questions
+        function initQuestions() {
+            const container = document.getElementById('questions-container');
+            container.innerHTML = ''; // Clear previous content
+            
+            questions.forEach((q, index) => {
+                const questionNum = index + 1;
+                const scoreName = `A${questionNum}_Score`;
+                
+                // Determine which text choice maps to a score of 1 and 0 based on 'inverted' flag
+                const score1Text = q.inverted ? 'Disagree' : 'Agree';
+                const score0Text = q.inverted ? 'Agree' : 'Disagree';
+
+                // The value attribute MUST be '1' or '0' for the model's feature columns (A1_Score, etc.)
+                const html = `
+                    <div class="question-item">
+                        <label class="question-label">${questionNum}. ${q.text}</label>
+                        <div class="aq-radio-group">
+                            <label class="aq-radio-item">
+                                <input type="radio" name="${scoreName}" value="${q.inverted ? 0 : 1}" required>
+                                <span>Agree</span>
+                            </label>
+                            <label class="aq-radio-item">
+                                <input type="radio" name="${scoreName}" value="${q.inverted ? 1 : 0}">
+                                <span>Disagree</span>
+                            </label>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+            
+            // Re-apply event listeners after creating new elements
+            document.querySelectorAll('input[name*="_Score"]').forEach(input => {
+                input.addEventListener('change', checkAllQuestionsAnswered);
+            });
+            
+             // Initially check if the 'Next' button should be enabled
+            checkAllQuestionsAnswered();
+        }
+
+        // Check if all A-scores are answered for Step 1 validation
+        function checkAllQuestionsAnswered() {
+            if (currentStep !== 1) return;
+            let allAnswered = true;
+            for (let i = 1; i <= 10; i++) {
+                const radios = document.getElementsByName(`A${i}_Score`);
+                if (!Array.from(radios).some(radio => radio.checked)) {
+                    allAnswered = false;
+                    break;
+                }
+            }
+            document.getElementById('next-btn').disabled = !allAnswered;
+        }
+
+
+        // Update progress
+        function updateProgress() {
+            const progress = (currentStep / 2) * 100;
+            document.getElementById('current-step').textContent = currentStep;
+            document.getElementById('progress-percent').textContent = Math.round(progress);
+            document.getElementById('progress-fill').style.width = progress + '%';
+        }
+
+        // Show/hide steps
+        function showStep(step) {
+            document.querySelectorAll('.step-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(`step-${step}`).classList.add('active');
+
+            const backBtn = document.getElementById('back-btn');
+            const nextBtn = document.getElementById('next-btn');
+            const submitBtn = document.getElementById('submit-btn');
+
+            if (step === 1) {
+                backBtn.classList.add('hidden');
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                checkAllQuestionsAnswered(); // Re-enable check on step 1 entry
+            } else {
+                backBtn.classList.remove('hidden');
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                // Ensure submit is enabled if all fields pass browser validation
+                document.getElementById('submit-btn').disabled = !document.getElementById('assessment-form').checkValidity();
+            }
+
+            updateProgress();
+            currentStep = step;
+        }
+
+        // Navigation handlers
+        document.getElementById('next-btn').addEventListener('click', () => {
+            if (currentStep === 1 && document.getElementById('next-btn').disabled === false) {
+                 showStep(2);
+            }
+        });
+
+        document.getElementById('back-btn').addEventListener('click', () => {
+            if (currentStep === 2) {
+                showStep(1);
+            }
+        });
+        
+        // Form data collection and submission remains the same (minus the score data update)
+        function collectFormData() {
+            const form = document.getElementById('assessment-form');
+            const data = new FormData(form);
+            const result = {};
+            let sum_of_scores = 0;
+            
+            for (let [key, value] of data.entries()) {
+                if (key.includes('_Score')) {
+                    const score = parseInt(value);
+                    result[key] = score;
+                    sum_of_scores += score;
+                } else if (key === 'age') {
+                    // Convert age to float to match your training data type if necessary, 
+                    // though integer is often fine. Using parseFloat for flexibility.
+                    result[key] = parseFloat(value); 
+                } else if (key === 'country') {
+                    // Skip the generic 'country' key if present due to redundancy with 'contry_of_res'
+                    continue; 
+                } else {
+                    result[key] = value;
+                }
+            }
+
+            // The original dataset contains a 'result' column which is the sum of A-scores.
+            // This MUST be included for your model to work if it was trained on that feature.
+            result.result = sum_of_scores;
+
+            return result;
+        }
+
+        // Submit to API
+        async function submitAssessment(data) {
+            // Show loading state
+            document.getElementById('submit-text').classList.add('hidden');
+            document.getElementById('submit-spinner').classList.remove('hidden');
+            document.getElementById('submit-btn').disabled = true;
+
+            try {
+                 // **API URL is placeholder. Update to your actual Flask API endpoint.**
+                 const apiUrl = 'http://130.110.246.206/api/predict';
+                 console.log('Submitting data to API:', data);
+                 const response = await fetch(apiUrl, {
+                     method: 'POST',
+                     headers: { 'Content-Type': 'application/json' },
+                     body: JSON.stringify(data)
+                 });
+                 
+                 if (!response.ok) {
+                    const errorDetails = await response.json();
+                    throw new Error(`API Error: ${response.status} - ${errorDetails.error || 'Unknown error'}`);
+                 }
+                 
+                 const result = await response.json();
+                    console.log('Received response from API:', result);
+                 displayResults(result);
+            } catch (error) {
+                console.error('Error submitting assessment:', error);
+                alert('An error occurred. Check your server status and console for details. Error: ' + error.message);
+            } finally {
+                document.getElementById('submit-text').classList.remove('hidden');
+                document.getElementById('submit-spinner').classList.add('hidden');
+                document.getElementById('submit-btn').disabled = false;
+            }
+        }
+
+        // Display results
+        function displayResults(results) {
+            const isNegative = results.prediction.toLowerCase().includes("No autism");
+            const prob0 = (results.probability_class_0 * 100).toFixed(2);
+            const prob1 = (results.probability_class_1 * 100).toFixed(2);
+
+            // Update result card content
+            document.getElementById('model-name').textContent = results.model;
+            document.getElementById('prediction-text').textContent = results.prediction;
+            document.getElementById('prediction-text').style.color = isNegative ? 'var(--destructive)' : 'var(--primary)';
+            
+            // Update icon path based on prediction
+            const iconPath = isNegative
+                ? 'M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z' // X in Circle
+                : 'M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z'; // Checkmark in Circle
+            document.getElementById('prediction-icon').querySelector('path').setAttribute('d', iconPath);
+            document.getElementById('prediction-icon').style.stroke = isNegative ? 'var(--destructive)' : 'var(--primary)';
+
+
+            // Update probabilities
+            document.getElementById('prob-class-0').textContent = prob0 + '%';
+            document.getElementById('prob-bar-0').style.width = prob0 + '%';
+            document.getElementById('prob-class-1').textContent = prob1 + '%';
+            document.getElementById('prob-bar-1').style.width = prob1 + '%';
+
+            // Switch views
+            document.getElementById('form-container').classList.add('hidden');
+            document.getElementById('results-container').classList.remove('hidden');
+            window.scrollTo(0, 0); // Scroll to top of results
+        }
+
+        // Reset/New Assessment button
+        document.getElementById('reset-btn').addEventListener('click', () => {
+             // Reset form fields
+            document.getElementById('assessment-form').reset();
+            // Clear any custom styles/data if needed
+            
+            // Switch views and reset step
+            document.getElementById('form-container').classList.remove('hidden');
+            document.getElementById('results-container').classList.add('hidden');
+            showStep(1);
+        });
+
+        // Form submit handler
+        document.getElementById('assessment-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            // This line ensures that all HTML5 required fields are checked before running the JS submit logic
+            if (e.target.checkValidity()) { 
+                const data = collectFormData();
+                await submitAssessment(data);
+            } else {
+                 // This block should only be hit if browser validation fails (shouldn't happen if button is disabled)
+                alert('Please fill out all required fields.');
+            }
+        });
+
+        // Event listener for demographic field changes to enable/disable submit button
+        document.getElementById('step-2').addEventListener('change', () => {
+             if (currentStep === 2) {
+                document.getElementById('submit-btn').disabled = !document.getElementById('assessment-form').checkValidity();
+             }
+        });
+
+
+        // Initial setup
+        document.addEventListener('DOMContentLoaded', () => {
+            initQuestions();
+            updateProgress();
+        });
+    </script>
+</body>
+</html>
